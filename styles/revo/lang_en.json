@@ -770,6 +770,10 @@
 "Bed/belt thermistor: $1"
 ],
 [
+"^(.*)\\. Wynik trafił do serwisu Revotech\\.$",
+"$1. Revotech service has received the result."
+],
+[
 "^(\\d+) h z (\\d+) h · zostało (\\d+) h\\. (.*)$",
 "$1 h of $2 h · $3 h left. $4"
 ],
