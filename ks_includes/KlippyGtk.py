@@ -369,7 +369,9 @@ class KlippyGtk:
         if not isinstance(dialog, Gtk.Dialog):
             logging.error(f"Invalid dialog: {dialog}")
             return
-        if self.screen.state.updating:
+        # Only the update dialog stays while an update runs. Blocking every dialog made an alert's OK
+        # dead when the update dialog sat hidden underneath (screensaver restored both).
+        if self.screen.state.updating and dialog is getattr(self.screen.base_panel, "update_dialog", None):
             return
         if dialog == self.screen.confirm:
             self.screen.confirm = None

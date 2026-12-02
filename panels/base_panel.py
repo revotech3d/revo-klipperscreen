@@ -565,6 +565,9 @@ class BasePanel(ScreenPanel):
             return
 
         if action == "notify_update_response":
+            if getattr(self, "_update_autoclose", None) is not None:
+                GLib.source_remove(self._update_autoclose)
+                self._update_autoclose = None
             if self.update_dialog is None:
                 self.show_update_dialog()
             if "message" in data:
@@ -573,6 +576,10 @@ class BasePanel(ScreenPanel):
                 )
             if "complete" in data and data["complete"]:
                 logging.info("Update complete")
+                # Revo OS: updates usually come from the panel or the agent, with nobody at the screen to press
+                # Finish. Close the dialog by itself unless another update follows, so the screen is not left
+                # in the updating state.
+                self._update_autoclose = GLib.timeout_add_seconds(15, self._autoclose_update_dialog)
                 if self.update_dialog is not None:
                     try:
                         self.update_dialog.set_response_sensitive(Gtk.ResponseType.OK, True)
@@ -866,6 +873,11 @@ class BasePanel(ScreenPanel):
         self._screen.state.updating = False
         self._gtk.remove_dialog(dialog)
         self._screen._menu_go_back(home=True)
+
+    def _autoclose_update_dialog(self):
+        self._update_autoclose = None
+        self.close_update_dialog(force=True)
+        return False
 
     def unblock_update_dialog(self):
         if self.update_dialog is not None:
