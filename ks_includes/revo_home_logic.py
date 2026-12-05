@@ -25,6 +25,8 @@ def light_pin(printer):
 def kalibracja(printer):
     """Napis „KALIBRACJA PASA/STOŁU/DYSZY”, gdy trwa MPC_CALIBRATE lub PID_CALIBRATE (makro _REVO_KALIB), inaczej ''."""
     co = printer.get_stat("gcode_macro _REVO_KALIB", "co") or ""
+    if co == "silniki":
+        return "KALIBRACJA SILNIKÓW"
     if not co or not (_num(printer.get_stat(co, "target")) or 0) > 0:
         return ""
     return "KALIBRACJA DYSZY" if co == "extruder" else f"KALIBRACJA {'PASA' if is_belt(printer) else 'STOŁU'}"
@@ -46,6 +48,9 @@ def view(printer, hours=None):
         kal = kalibracja(printer)
         if kal:
             state, cls = kal, "revo_warn"
+        elif (printer.get_stat("idle_timeout", "state") or "") == "Printing":
+            # The machine is executing commands (homing, a measurement, a macro) without a print: say so.
+            state, cls = "PRACUJE", "revo_warn"
 
     vars_ = printer.get_stat("save_variables", "variables") or {}
     d = _num(vars_.get("revo_nozzle_diameter"))
