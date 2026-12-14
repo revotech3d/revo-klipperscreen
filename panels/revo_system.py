@@ -1,4 +1,5 @@
-# Revo OS – „O systemie”: wersja Revo OS i składników, identyfikator maszyny, sieć.
+# Revo OS – „O systemie”: wersja Revo OS i składników, identyfikator maszyny, sieć, aktualizacja dla operatora.
+import logging
 import socket
 import threading
 
@@ -62,9 +63,61 @@ class Panel(ScreenPanel):
             w = _lbl(txt, "revo_warn" if bad else "revo_info", 0.5)
             w.set_line_wrap(True)
             self.box.pack_start(w, False, False, 8)
+        # Aktualizacja dla operatora: sprawdź, potem po potwierdzeniu pełna aktualizacja (bez resetów repozytoriów).
+        self.upd_info = _lbl("", "revo_info", 0.5)
+        self.upd_info.set_line_wrap(True)
+        self.upd_btn = Gtk.Button(label="CHECK FOR UPDATES")
+        self.upd_btn.get_style_context().add_class("revo_print")
+        self.upd_btn.connect("clicked", self.on_update)
+        self.pending = None
+        self.box.pack_start(self.upd_btn, False, False, 6)
+        self.box.pack_start(self.upd_info, False, False, 0)
         t = _lbl("Aktualizacje przychodzą wyłącznie z serwerów Revotech. Pomoc: biuro@revo3d.pl · +48 512 960 411", "revo_test_desc", 0.5)
         t.set_line_wrap(True)
         self.box.pack_start(t, False, False, 0)
-        orionize(self.box)
+        orionize(self.box, skip=(self.upd_btn,))
         self.box.show_all()
         return False
+
+    def _busy(self):
+        return self._printer.state in ("printing", "paused") or self._screen.state.updating
+
+    def on_update(self, *args):
+        if self._busy():
+            self.upd_info.set_text("Updates are possible when the machine is not printing.")
+            return
+        if self.pending:
+            lb = _lbl(f"Install the Revo OS update now? ({len(self.pending)} parts: {', '.join(self.pending)}). "
+                      "The machine restarts its services; do not switch it off until the screen comes back.",
+                      "revo_splash_text", 0.5)
+            lb.set_line_wrap(True)
+            buttons = [{"name": "Update", "response": Gtk.ResponseType.OK, "style": "dialog-primary"},
+                       {"name": "Cancel", "response": Gtk.ResponseType.CANCEL, "style": "dialog-secondary"}]
+            self._gtk.Dialog("Revo OS update", buttons, lb, self._update_resp)
+            return
+        self.upd_btn.set_sensitive(False)
+        self.upd_info.set_text("Checking for updates…")
+        self._screen._ws.send_method("machine.update.refresh", callback=self._checked)
+
+    def _checked(self, response, method, params):
+        self.upd_btn.set_sensitive(True)
+        info = ((response or {}).get("result") or {}).get("version_info") or {}
+        self.pending = [n for n, i in info.items() if n != "system" and (
+            i.get("package_count", 0) > 0 or (i.get("version") and i.get("remote_version") and i["version"] != i["remote_version"]))]
+        if (info.get("system") or {}).get("package_count", 0) > 0:
+            self.pending.append("system")
+        if self.pending:
+            self.upd_btn.set_label(f"UPDATE REVO OS ({len(self.pending)})")
+            self.upd_info.set_text("A new version is available from Revotech.")
+        else:
+            self.upd_btn.set_label("CHECK FOR UPDATES")
+            self.upd_info.set_text("Revo OS is up to date.")
+        return False
+
+    def _update_resp(self, dialog, resp):
+        self._gtk.remove_dialog(dialog)
+        if resp != Gtk.ResponseType.OK or self._busy():
+            return
+        logging.info("Operator update: machine.update.full")
+        self._screen.base_panel.show_update_dialog()
+        self._screen._ws.send_method("machine.update.full")
