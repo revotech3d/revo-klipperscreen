@@ -486,3 +486,9 @@ button.message_popup.revo_toast, .message_popup.revo_toast { background-color: #
 .revo_tada_big { font-family: "Barlow Semi Condensed", "Roboto", sans-serif; font-size: 1.9em; font-weight: 700; letter-spacing: 6px; color: #FFFFFF; }
 .revo_tada_mode { font-family: "Share Tech Mono", monospace; font-size: 1.0em; letter-spacing: 3px; color: #3ED663; }
 .revo_tada_count { font-family: "Barlow Semi Condensed", "Roboto", sans-serif; font-size: 1.5em; font-weight: 700; letter-spacing: 3px; color: #FFFFFF; }
+
+/* Revo OS: Pause / Cancel / Tune / Settings in a print – icon beside a readable label */
+button.revo_job_btn { min-height: 56px; padding: 4px 8px; }
+button.revo_job_btn label { font-size: 15px; font-weight: bold; letter-spacing: 1px; color: #CFE6FF; }
+button.revo_job_btn.color1 label { color: #FFD35A; }
+button.revo_job_btn.color2 label { color: #FF6B6B; }
