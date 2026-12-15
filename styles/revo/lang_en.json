@@ -590,7 +590,7 @@
 "Maszyna zbazuje osie i zmierzy stół. Trwa kilka minut.": "The machine will home the axes and measure the bed. Takes a few minutes.",
 "Możesz pominąć grzanie – krok dostanie żółtą flagę, ale test nie zostanie przez to oblany.": "You can skip heating – the step gets a yellow flag, but the test will not fail because of it.",
 "NOWY POMIAR STOŁU?": "NEW BED MESH?",
-"Nowy PIN: 4–8 cyfr, inny niż 0000": "New PIN: 4–8 digits, not 0000",
+"Nowy PIN: 4–8 cyfr, inny niż 1234": "New PIN: 4–8 digits, not 1234",
 "Nowy pomiar bazuje osie i mierzy cały stół sondą. Zapisz wynik jako profil": "A new mesh homes the axes and probes the whole bed. Save the result as profile",
 "Opis (nieobowiązkowy)": "Description (optional)",
 "OŚWIETLENIE:": "LIGHTS:",
