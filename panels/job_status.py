@@ -345,14 +345,14 @@ class Panel(ScreenPanel):
         self.revo_btns = self._unparent(self.buttons["button_grid"])
         # smaller icons in the Pause / Cancel / Fine Tuning / Settings row: in a belt mode with the quantity stepper
         # the 117 px row pushed the bottom bar with E-STOP half below the screen edge
-        # Icon to the left of its label: the row stays low (E-STOP stays on screen) and the icons are big
-        # enough to read from a step away; the labels say what each one does.
+        # Icon above a short label: beside it, the four labels made the row wider than the portrait
+        # screen and pushed Settings and the E-STOP bar off its right edge.
         names = {"pause": "PAUSE", "resume": "RESUME", "cancel": "CANCEL", "fine_tune": "TUNE", "control": "SETTINGS"}
         for name, btn in self.buttons.items():
             if isinstance(btn, Gtk.Button) and btn.get_image() is not None and btn.get_name():
-                sz = self._gtk.img_scale * 1.0
+                sz = self._gtk.img_scale * 0.8
                 btn.set_image(self._gtk.Image(btn.get_name(), sz, sz))
-                btn.set_image_position(Gtk.PositionType.LEFT)
+                btn.set_image_position(Gtk.PositionType.TOP)
                 btn.set_always_show_image(True)
                 if name in names:
                     btn.set_label(names[name])
