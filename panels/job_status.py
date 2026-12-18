@@ -241,6 +241,8 @@ class Panel(ScreenPanel):
         # start stage from PRINT_START (M117: heating the belt, homing, measuring the bed, heating the nozzle)
         self.revo_stage = Gtk.Label(xalign=0, no_show_all=True)
         self.revo_stage.get_style_context().add_class("revo_stage")
+        # A long stage ("MEASURING THE BED") must not widen the page past the portrait screen.
+        self.revo_stage.set_ellipsize(Pango.EllipsizeMode.END)
         prog.pack_start(self.revo_stage, False, False, 0)
 
         info = Gtk.Grid(column_homogeneous=True, column_spacing=8)
