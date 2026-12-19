@@ -5,7 +5,7 @@ import logging
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+from gi.repository import GLib, Gtk, Pango
 
 from ks_includes import revo_net
 from ks_includes.screen_panel import ScreenPanel
@@ -16,6 +16,9 @@ def _btn(text, cb, cls="revo_t_plain", h=64):
     b = Gtk.Button(label=text)
     b.get_style_context().add_class(cls)
     b.set_size_request(-1, h)
+    if isinstance(b.get_child(), Gtk.Label):   # długie nazwy sieci się zawijają zamiast poszerzać ekran
+        b.get_child().set_line_wrap(True)
+        b.get_child().set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
     b.connect("clicked", lambda *a: cb())
     return b
 
@@ -31,14 +34,18 @@ class Panel(ScreenPanel):
         # przewijane, żeby otwarta klawiatura (z klawiszem ↓) mieściła się na ekranie
         scroll = self._gtk.ScrolledWindow()
         scroll.set_vexpand(True)
+        # nic nie może poszerzyć panelu ponad ekran (pionowy ekran 480 px)
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.add(self.box)
         self.content.add(scroll)
         self.box.pack_start(_lbl("SIEĆ", "revo_test_name"), False, False, 6)
         self.stan = _lbl("", "revo_state")
         self.stan.set_line_wrap(True)
+        self.stan.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.box.pack_start(self.stan, False, False, 0)
         self.info = _lbl("", "revo_test_desc")
         self.info.set_line_wrap(True)
+        self.info.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
         self.box.pack_start(self.info, False, False, 0)
         try:
             from ks_includes.sdbus_nm import SdbusNm
@@ -69,18 +76,20 @@ class Panel(ScreenPanel):
 
         self.lista = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         scroll = self._gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.add(self.lista)
         scroll.set_vexpand(True)
         self.scroll = scroll
         self.box.pack_start(scroll, True, True, 0)
-        self.dol = Gtk.Box(spacing=8, homogeneous=True)
-        self.dol.pack_start(_btn("ODŚWIEŻ LISTĘ", self._skanuj), True, True, 0)
+        # 2 × 2: cztery przyciski w jednym rzędzie nie mieszczą się na pionowym ekranie
+        self.dol = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
         self.rozlacz = _btn("ROZŁĄCZ", self._rozlacz)
-        self.dol.pack_start(self.rozlacz, True, True, 0)
         self.zapomnij = _btn("ZAPOMNIJ SIEĆ", self._zapomnij)
-        self.dol.pack_start(self.zapomnij, True, True, 0)
         self.radio = _btn("WI-FI: WŁ.", self._przelacz_wifi)
-        self.dol.pack_start(self.radio, True, True, 0)
+        self.dol.attach(_btn("ODŚWIEŻ LISTĘ", self._skanuj), 0, 0, 1, 1)
+        self.dol.attach(self.radio, 1, 0, 1, 1)
+        self.dol.attach(self.rozlacz, 0, 1, 1, 1)
+        self.dol.attach(self.zapomnij, 1, 1, 1, 1)
         self.box.pack_start(self.dol, False, False, 0)
         self._lista()
 
