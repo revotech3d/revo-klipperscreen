@@ -62,3 +62,25 @@ def view(printer, hours=None):
     return {"state": state, "state_class": cls, "info": info, "nozzle_size": nozzle_size,
             "nozzle_temp": nozzle_temp, "bed_temp": bed_temp, "chamber_temp": chamber_temp,
             "light": light, "light_on": light_on}
+
+
+# --- [r]evo Mission: odbiór części po wydruku (agent: GET /status → raport, POST /raporty/<id>/odbior) ---
+OCENY = {"powierzchnia": "Powierzchnia", "wymiary": "Wymiary", "wytrzymalosc": "Wytrzymałość",
+         "warstwy": "Łączenie warstw", "detale": "Detale", "kolor": "Kolor"}
+
+
+def odbior_czeka(st, pominiete=()):
+    """Raport zakończonego wydruku, który czeka na potwierdzenie odbioru – albo None.
+    Okno pokazuje się raz na wydruk: odłożone („Później”) wraca dopiero po kolejnym wydruku."""
+    r = (st or {}).get("raport") or {}
+    if not r.get("id") or r.get("drukuje") or not r.get("stan") or r["id"] in pominiete:
+        return None
+    oceny = [k for k in ((st.get("mission_ust") or {}).get("oceny") or []) if k in OCENY]
+    return {"id": r["id"], "plik": str(r.get("plik") or "").rsplit(".gcode", 1)[0], "sztuk": max(1, int(r.get("sztuk") or 1)),
+            "oceny": oceny, "udany": r.get("stan") == "complete"}
+
+
+def odbior_body(dobre, wadliwe, oceny):
+    """Treść POST dla agenta: liczby nie mniejsze od zera, oceny tylko 1–5 z katalogu."""
+    return {"dobre": max(0, int(dobre)), "wadliwe": max(0, int(wadliwe)),
+            "oceny": {k: int(v) for k, v in (oceny or {}).items() if k in OCENY and 1 <= int(v) <= 5}}

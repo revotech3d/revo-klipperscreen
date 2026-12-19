@@ -24,6 +24,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango
 from jinja2 import Environment
 
 from ks_includes import functions
+from ks_includes.revo_odbior import Odbior
 from ks_includes.config import KlipperScreenConfig
 from ks_includes.files import KlippyFiles
 from ks_includes.KlippyGtk import KlippyGtk
@@ -152,6 +153,7 @@ class KlipperScreen(Gtk.ApplicationWindow):
         self.screensaver = ScreenSaver(self)
         self.lock_screen = LockScreen(self)
         self.gtk = KlippyGtk(self)
+        self.revo_odbior = Odbior(self)   # Revo: [r]evo Mission – okno odbioru części po wydruku
         self.base_css = ""
         self.load_base_styles()
         self.set_icon_from_file(os.path.join(klipperscreendir, "styles", "icon.svg"))
