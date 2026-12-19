@@ -75,8 +75,12 @@ class Panel(ScreenPanel):
         self.box.pack_start(scroll, True, True, 0)
         self.dol = Gtk.Box(spacing=8, homogeneous=True)
         self.dol.pack_start(_btn("ODŚWIEŻ LISTĘ", self._skanuj), True, True, 0)
+        self.rozlacz = _btn("ROZŁĄCZ", self._rozlacz)
+        self.dol.pack_start(self.rozlacz, True, True, 0)
         self.zapomnij = _btn("ZAPOMNIJ SIEĆ", self._zapomnij)
         self.dol.pack_start(self.zapomnij, True, True, 0)
+        self.radio = _btn("WI-FI: WŁ.", self._przelacz_wifi)
+        self.dol.pack_start(self.radio, True, True, 0)
         self.box.pack_start(self.dol, False, False, 0)
         self._lista()
 
@@ -133,6 +137,14 @@ class Panel(ScreenPanel):
         for c in self.lista.get_children():
             self.lista.remove(c)
         ssid_teraz = self._stan()
+        wl = self._wifi_wl()
+        self.radio.set_label("WI-FI: WŁ." if wl else "WI-FI: WYŁ.")
+        self.rozlacz.set_sensitive(bool(ssid_teraz))
+        if not wl:
+            self.zapomnij.set_sensitive(False)
+            self.lista.pack_start(_lbl("Wi-Fi wyłączone. Dotknij WI-FI: WYŁ., żeby je włączyć.", "revo_test_desc"), False, False, 0)
+            self.lista.show_all()
+            return False
         widziane = set()
         try:
             sieci = self.nm.get_networks()
@@ -157,13 +169,46 @@ class Panel(ScreenPanel):
         return False
 
     # ---------- akcje ----------
+    def _wifi_wl(self):
+        try:
+            return bool(self.nm and self.nm.is_wifi_enabled())
+        except Exception:
+            return True
+
     def _skanuj(self):
         try:
             self.nm.rescan()
         except Exception:
             logging.exception("Sieć: skanowanie")
-        GLib.timeout_add_seconds(4, self._wypelnij)
+        # skan karty trwa kilka sekund i sieci dochodzą stopniowo: lista odświeża się kilka razy
+        for t in (3, 6, 10, 16):
+            GLib.timeout_add_seconds(t, self._wypelnij)
         self._wypelnij()
+
+    def _przelacz_wifi(self):
+        wl = self._wifi_wl()
+        try:
+            self.nm.toggle_wifi(not wl)
+        except Exception:
+            logging.exception("Sieć: Wi-Fi wł./wył.")
+            self._popup("Nie udało się przełączyć Wi-Fi.")
+            return
+        self._popup("Wi-Fi wyłączone." if wl else "Wi-Fi włączone – szukam sieci…", 1)
+        if wl:
+            GLib.timeout_add_seconds(1, self._wypelnij)
+        else:
+            GLib.timeout_add_seconds(3, lambda: self._skanuj() and False)
+
+    def _rozlacz(self):
+        ssid = getattr(self, "polaczona", None)
+        if not ssid:
+            return
+        try:
+            self.nm.disconnect_network()
+        except Exception:
+            logging.exception("Sieć: rozłącz")
+        self._popup(f"Rozłączono z {ssid}. Sieć zostaje zapisana – dotknij jej na liście, żeby połączyć ponownie.", 1)
+        GLib.timeout_add_seconds(2, self._wypelnij)
 
     def _wybierz(self, ssid, known):
         if ssid == getattr(self, "polaczona", None):
