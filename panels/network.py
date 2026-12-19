@@ -97,8 +97,12 @@ class Panel(ScreenPanel):
         )
         self.wifi_toggle_switch.set_no_show_all(True)
         self.wifi_toggle_switch.connect("notify::active", self.toggle_wifi)
-        self.wifi_toggle_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # Revo: the Wi-Fi radio on/off is always at hand when the machine has Wi-Fi, also with no network
+        # (then there is no primary interface, and the switch used to stay hidden)
+        self.wifi_toggle_box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+        self.wifi_toggle_box.add(Gtk.Label(label="Wi-Fi"))
         self.wifi_toggle_box.add(self.wifi_toggle_switch)
+        self.wifi_toggle_box.set_no_show_all(True)
 
         sbox = Gtk.Box(hexpand=True, vexpand=False)
         if not self._screen.vertical_mode:
@@ -121,7 +125,12 @@ class Panel(ScreenPanel):
 
         self.labels["main_box"].pack_start(sbox, False, False, 5)
 
-        if self.sdbus_nm.wifi and primary_is_wifi:
+        if self.sdbus_nm.wifi:
+            self.wifi_toggle_switch.show()
+            for child in self.wifi_toggle_box.get_children():
+                child.show()
+            self.wifi_toggle_box.show()
+        if self.sdbus_nm.wifi and (primary_is_wifi or self.interface is None):
             GLib.idle_add(self.load_networks)
             self.scroll.add(self.network_list)
             self.wifi_toggle_switch.set_sensitive(True)
