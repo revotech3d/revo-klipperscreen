@@ -82,10 +82,10 @@ class Panel(RevoActions, ScreenPanel):
 
     def _tick(self):
         for dev, h in self.hx.items():
-            src = logic.cfg(self._printer, "chamber", "temperature_sensor chamber") if dev == "chamber" else dev
+            src = logic.chamber(self._printer) if dev == "chamber" else dev
             st = self._printer.get_stat(src) or {}
             t, tg = st.get("temperature"), st.get("target")
-            h.set(float(t) if isinstance(t, (int, float)) else None, float(tg) if isinstance(tg, (int, float)) and dev != "chamber" else None)
+            h.set(float(t) if isinstance(t, (int, float)) else None, float(tg) if isinstance(tg, (int, float)) and (dev != "chamber" or src.startswith("heater_generic")) else None)
         for dev, (b, name) in self.setbtn.items():
             st = self._printer.get_stat(dev) or {}
             t, tg = st.get("temperature"), st.get("target") or 0

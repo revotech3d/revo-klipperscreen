@@ -784,8 +784,8 @@ class RevoHome(RevoActions, Gtk.Box):
             num = lambda o, k: (lambda x: float(x) if isinstance(x, (int, float)) else None)((self.printer.get_stat(o) or {}).get(k))
             self.hx_noz.set(num("extruder", "temperature"), num("extruder", "target"))
             self.hx_bed.set(num("heater_bed", "temperature"), num("heater_bed", "target"))
-            ch = logic.cfg(self.printer, "chamber", "temperature_sensor chamber")
-            self.hx_ch.set(num(ch, "temperature"), None)
+            ch = logic.chamber(self.printer)
+            self.hx_ch.set(num(ch, "temperature"), num(ch, "target") if ch.startswith("heater_generic") else None)
             self.t_light.value.set_label(v["light"])
             from ks_includes import revo_live
             self.live_btn.set_visible(revo_live.active())

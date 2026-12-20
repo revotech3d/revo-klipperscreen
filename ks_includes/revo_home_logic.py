@@ -18,6 +18,16 @@ def cfg(printer, key, default=None):
     return default if v in (None, {}, "") else v
 
 
+def chamber(printer):
+    """Obiekt temperatury komory: grzałka komory (heater_generic chamber), gdy jest w konfiguracji, inaczej czujnik z _REVO_CFG."""
+    try:
+        if "heater_generic chamber" in (printer.get_config_section_list("heater_generic ") or []):
+            return "heater_generic chamber"
+    except Exception:
+        pass
+    return cfg(printer, "chamber", "temperature_sensor chamber")
+
+
 def light_pin(printer):
     return cfg(printer, "light_pin", "")
 
@@ -65,8 +75,7 @@ def view(printer, hours=None):
     if (_num(bed.get("target")) or 0) > 0:
         bed_temp += f"→{_num(bed.get('target')):.0f}"
 
-    chamber = cfg(printer, "chamber", "temperature_sensor chamber")
-    chamber_temp = _deg((printer.get_stat(chamber) or {}).get("temperature"))
+    chamber_temp = _deg((printer.get_stat(chamber(printer)) or {}).get("temperature"))
 
     pin = light_pin(printer)
     light_on = bool(pin) and (_num(printer.get_stat(f"output_pin {pin}", "value")) or 0) > 0

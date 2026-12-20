@@ -263,7 +263,8 @@ def build(screen, schematic_factory, logo_path):
             strip.queue_draw()
             hx[0].set(num("extruder", "temperature"), num("extruder", "target"))
             hx[1].set(num("heater_bed", "temperature"), num("heater_bed", "target"))
-            hx[2].set(num(lg.cfg(screen.printer, "chamber", "temperature_sensor chamber"), "temperature"), None)
+            ch = lg.chamber(screen.printer)
+            hx[2].set(num(ch, "temperature"), num(ch, "target") if ch.startswith("heater_generic") else None)
         except Exception:
             pass
         return True

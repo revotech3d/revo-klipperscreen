@@ -574,7 +574,7 @@ class Panel(ScreenPanel):
         self._revo_belt_update()
         for dev, tile in self.revo_tiles.items():
             if dev == "chamber":
-                dev = lg.cfg(self._printer, "chamber", "temperature_sensor chamber")
+                dev = lg.chamber(self._printer)
             st = self._printer.get_stat(dev) or {}
             t, tg = st.get("temperature"), st.get("target")
             tile.set(float(t) if isinstance(t, (int, float)) else None, float(tg) if isinstance(tg, (int, float)) else None)
