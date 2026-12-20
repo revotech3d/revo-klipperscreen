@@ -155,16 +155,18 @@ class Panel(ScreenPanel):
         mat = self.new_mat or self.sz.get("mat") or ""
         self._head("ILE FILAMENTU NA SZPULI?", "The machine subtracts usage with every print and warns if it may run out. "
                    f"Now: {fl.label(self.sz)}.")
+        self.box.pack_start(self._btn("WPISZ ILE ZOSTAŁO (g)", lambda: self.enter(mat), "revo_print", 70), False, False, 6)
         self.box.pack_start(_lbl("NOWA, PEŁNA SZPULA (NETTO)", "revo_tile_title"), False, False, 4)
         g = Gtk.Grid(column_homogeneous=True, column_spacing=8, row_spacing=8)
         for i, w in enumerate(fl.SPOOLS):
             g.attach(self._btn(f"{w / 1000:g} kg", lambda w=w: self.done({"mat": mat, "pelna_g": w, "nowa": True})), i % 3, i // 3, 1, 1)
         self.box.pack_start(g, False, False, 0)
         r = Gtk.Grid(column_homogeneous=True, column_spacing=8)
-        r.attach(self._btn("WPISZ ILE ZOSTAŁO (g)", lambda: self.enter(mat)), 0, 0, 1, 1)
+        col = 0
         if self.mode == "szpula" and self.sz.get("pelna_g"):
-            r.attach(self._btn("RESET: PEŁNA", lambda: self.done({"mat": mat, "nowa": True})), 1, 0, 1, 1)
-        r.attach(self._btn("NIE WIEM", lambda: self.done({"mat": mat, "nieznana": True})), 2 if self.mode == "szpula" else 1, 0, 1, 1)
+            r.attach(self._btn("RESET: PEŁNA", lambda: self.done({"mat": mat, "nowa": True})), col, 0, 1, 1)
+            col += 1
+        r.attach(self._btn("NIE WIEM", lambda: self.done({"mat": mat, "nieznana": True})), col, 0, 1, 1)
         self.box.pack_start(r, False, False, 6)
         g2 = Gtk.Grid(column_homogeneous=True)
         g2.attach(self._btn("ANULUJ", self.abort, "revo_t_plain", 64), 0, 0, 1, 1)
