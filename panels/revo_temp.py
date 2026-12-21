@@ -9,7 +9,8 @@ from ks_includes import revo_home_logic as logic
 from ks_includes.screen_panel import ScreenPanel
 from ks_includes.widgets.revo_home import PRESETS, HexGauge, RevoActions, _lbl, window
 
-LIMIT = {"extruder": 300, "heater_bed": 120}
+LIMIT = {"extruder": 300, "heater_bed": 120, "heater_generic chamber": 110}
+NAMES = {"extruder": "NOZZLE", "heater_generic chamber": "CHAMBER"}
 
 
 def _pad(w, m=6):
@@ -55,8 +56,11 @@ class Panel(RevoActions, ScreenPanel):
         # set target: one row per heater, a tap opens the keypad (type the temperature, presets, ±5)
         sg = Gtk.Grid(column_homogeneous=True, column_spacing=6, row_spacing=6)
         self.setbtn = {}
-        for row, dev in enumerate(("extruder", "heater_bed")):
-            name = "NOZZLE" if dev == "extruder" else self.bed_name
+        devs = ["extruder", "heater_bed"]
+        if logic.chamber(self._printer) == "heater_generic chamber":
+            devs.append("heater_generic chamber")   # grzałka komory (temperatura grzałki)
+        for row, dev in enumerate(devs):
+            name = NAMES.get(dev, self.bed_name)
             b = Gtk.Button()
             b.get_style_context().add_class("revo_preset")
             b.set_size_request(-1, 64)
@@ -68,8 +72,8 @@ class Panel(RevoActions, ScreenPanel):
         self.content.add(box)
 
     def pick(self, dev):
-        presets = [0, 200, 210, 220, 240, 250, 260] if dev == "extruder" else [0, 60, 70, 80, 90, 100, 110]
-        self.heater_dialog(dev, "NOZZLE" if dev == "extruder" else self.bed_name, presets, LIMIT[dev])
+        presets = {"extruder": [0, 200, 210, 220, 240, 250, 260], "heater_generic chamber": [0, 40, 50, 60, 70, 80, 90]}.get(dev, [0, 60, 70, 80, 90, 100, 110])
+        self.heater_dialog(dev, NAMES.get(dev, self.bed_name), presets, LIMIT[dev])
 
     def activate(self):
         self._tick()

@@ -337,7 +337,7 @@ class RevoActions:
     def _heater_response(self, dialog, response):
         self.p._gtk.remove_dialog(dialog)
         if response == Gtk.ResponseType.OK:
-            self.gcode(f"SET_HEATER_TEMPERATURE HEATER={self._ht['h']} TARGET={self._ht['t']}")
+            self.gcode(f"SET_HEATER_TEMPERATURE HEATER={self._ht['h'].split()[-1]} TARGET={self._ht['t']}")
 
     def nozzle_dialog(self):
         """Wybór zamontowanej dyszy: średnica + materiał → REVO_SET_NOZZLE."""
