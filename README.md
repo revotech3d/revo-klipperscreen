@@ -1,3 +1,5 @@
+> **Revo OS – ekran maszyn Revotech.** To fork KlipperScreen (AGPL-3.0) używany jako ekran dotykowy w systemie [Revo OS](https://revo3d.pl/revo-os/) na wielkoformatowych drukarkach 3D [Revon](https://revo3d.pl/drukarki-3d-revon/). Kod źródłowy zmian jest w tym repozytorium. English: [Revo OS](https://revo3d.pl/en/revo-os/) · [Revon 3D printers](https://revo3d.pl/en/revon-3d-printers/).
+
 # KlipperScreen
 
 KlipperScreen is a touchscreen GUI that interfaces with [Klipper](https://github.com/Klipper3d/klipper) via [Moonraker](https://github.com/arksine/moonraker). It allows you to switch between multiple printers and access them from a single location. Notably, it doesn't need to run on the same host as your printer; you can install it on another device and configure the IP address to connect to the printer.
